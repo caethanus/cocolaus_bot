@@ -1,6 +1,7 @@
 import 'package:cocolaus_bot/modules/dia_coca/entity/dia_coca.dart';
 import 'package:cocolaus_bot/modules/dia_coca/enums/enum_status_dia_coca.dart';
 import 'package:cocolaus_bot/modules/dia_coca/repository/dia_coca_repository_interface.dart';
+import 'package:cocolaus_bot/shared/database/bot_database.dart';
 import 'package:cocolaus_bot/shared/entity/base_entity.dart';
 import 'package:cocolaus_bot/shared/repository/base_repository.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -38,6 +39,18 @@ class DiaCocaRepository extends BaseRepository<DiaCocaEntity> implements IDiaCoc
     'data': entity.data,
     'status_dia_coca': entity.statusDiaCoca.id,
   };
+
+  @override
+  Future<DiaCocaEntity?> getProximo() async {
+    final database = BotDatabase();
+
+    // date('now', 'localtime'): dia local (Brasil), mesma base usada pelo trigger trg_dia_coca_insert que preenche `data`.
+    final select = database.connection.select('''
+    SELECT * FROM $tableName WHERE data >= date('now', 'localtime') ORDER BY data LIMIT 1;
+    ''');
+
+    return select.isEmpty ? null : fromRow(select.first);
+  }
 
   @override
   DiaCocaEntity fromRow(Row row) => DiaCocaEntity(

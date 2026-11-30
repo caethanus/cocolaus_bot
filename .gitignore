@@ -4,3 +4,4 @@
 .idea/
 *.env
 db/cocolaus.db
+db/*.bak-*

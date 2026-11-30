@@ -6,7 +6,12 @@ import 'package:cocolaus_bot/shared/service/base_service.dart';
 import 'package:nyxx/nyxx.dart';
 
 class DiaCocaService extends BaseService<DiaCocaEntity, IDiaCocaRepository> implements IDiaCocaService {
-  DiaCocaService(super.repository);
+  final IDiaCocaRepository _diaCocaRepository;
+
+  DiaCocaService(this._diaCocaRepository) : super(_diaCocaRepository);
+
+  @override
+  Future<DiaCocaEntity?> getProximo() => _diaCocaRepository.getProximo();
 
   @override
   Future<void> avisarTrazerCoca({required NyxxGateway client, String idCanalDiscord = ''}) async {

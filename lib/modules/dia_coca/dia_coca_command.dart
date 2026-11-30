@@ -7,10 +7,8 @@ class DiaCocaCommand {
   static ChatCommand showCocaDay = ChatCommand('coca', 'mostra quem traz a coca na sexta da semana', (ChatContext context) async {
     final diaCocaService = GetIt.instance<IDiaCocaService>();
 
-    final teste = await diaCocaService.get();
-    String message = '';
-
-    teste.isNotEmpty ? message = '${teste.first.nomePessoa} você quem traz a coca bro, se liga!': message = 'Sem registros.';
+    final proximo = await diaCocaService.getProximo();
+    final String message = proximo != null ? '${proximo.nomePessoa} você quem traz a coca bro, se liga!' : 'Sem registros.';
 
     await context.respond(MessageBuilder(content: message));
   });

@@ -40,9 +40,7 @@ abstract class BaseRepository<E extends IBaseEntity> implements IBaseRepository<
   Future<void> delete(String id) async {
     final database = BotDatabase();
 
-    database.connection.execute('''
-    DELETE FROM $tableName WHERE id_discord = $id
-    ''');
+    database.connection.execute('DELETE FROM $tableName WHERE $idColumnName = ?', [id]);
   }
 
   @override

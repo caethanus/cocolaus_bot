@@ -22,7 +22,7 @@ class PessoaCommand {
 
     final pessoaService = GetIt.instance<IPessoaService>();
 
-    await pessoaService.delete(discordId.toString());
+    await pessoaService.deleteByDiscordId(discordId.toString());
 
     await context.respond(MessageBuilder(content: 'Usuário ${discordUser?.username ?? context.user.username} removido com sucesso'));
   },);
