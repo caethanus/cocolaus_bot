@@ -9,14 +9,29 @@ import 'package:cocolaus_bot/shared/service/base_service.dart';
 import 'package:get_it/get_it.dart';
 
 class PessoaService extends BaseService<PessoaEntity, IPessoaRepository> implements IPessoaService {
-  PessoaService(super.repository);
+  final IPessoaRepository _pessoaRepository;
+
+  PessoaService(this._pessoaRepository) : super(_pessoaRepository);
 
   @override
-  Future<void> save(PessoaEntity e) {
+  Future<void> save(PessoaEntity e) async {
     final diaCocaService = GetIt.instance<IDiaCocaService>();
 
-    diaCocaService.save(DiaCocaEntity(base: BaseEntity.novo(), nomePessoa: e.nome, data: null, statusDiaCoca: EnumStatusDiaCoca.pendente));
+    await super.save(e);
 
-    return super.save(e);
+    try {
+      await diaCocaService.save(DiaCocaEntity(base: BaseEntity.novo(), nomePessoa: e.nome, data: null, statusDiaCoca: EnumStatusDiaCoca.pendente));
+    } catch (erro, pilha) {
+      // Desfaz apenas a linha inserida acima (pela PK). Falha no rollback não pode mascarar o erro original.
+      try {
+        await super.delete(e.base.id);
+      } catch (erroRollback) {
+        print('Falha ao desfazer cadastro da pessoa ${e.base.id}: $erroRollback');
+      }
+      Error.throwWithStackTrace(erro, pilha);
+    }
   }
+
+  @override
+  Future<void> deleteByDiscordId(String idDiscord) => _pessoaRepository.deleteByDiscordId(idDiscord);
 }

@@ -1,4 +1,5 @@
 import 'package:cocolaus_bot/modules/pessoa/entity/pessoa_entity.dart';
+import 'package:cocolaus_bot/shared/database/bot_database.dart';
 import 'package:cocolaus_bot/modules/pessoa/repository/pessoa_repository_interface.dart';
 import 'package:cocolaus_bot/shared/entity/base_entity.dart';
 import 'package:cocolaus_bot/shared/repository/base_repository.dart';
@@ -18,6 +19,13 @@ class PessoaRepository extends BaseRepository<PessoaEntity> implements IPessoaRe
       id_discord TEXT NOT NULL
       );
     ''');
+  }
+
+  @override
+  Future<void> deleteByDiscordId(String idDiscord) async {
+    final database = BotDatabase();
+
+    database.connection.execute('DELETE FROM $tableName WHERE id_discord = ?', [idDiscord]);
   }
 
   @override
