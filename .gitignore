@@ -4,3 +4,10 @@
 .idea/
 *.env
 db/cocolaus.db
+
+# FVM Version Cache
+.fvm/versions/*
+.fvm/versions
+.fvm/flutter_sdk
+.fvm/version
+.fvm/release
