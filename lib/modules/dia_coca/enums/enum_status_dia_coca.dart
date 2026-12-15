@@ -1,3 +1,4 @@
+/// Mesmos valores do `status` da API (`0` pendente, `1` confirmado...).
 enum EnumStatusDiaCoca {
   pendente(0, 'Pendente'),
   confirmado(1, 'Confirmado'),
@@ -8,4 +9,6 @@ enum EnumStatusDiaCoca {
   final String description;
 
   const EnumStatusDiaCoca(this.id, this.description);
+
+  static EnumStatusDiaCoca fromId(int id) => values.firstWhere((e) => e.id == id, orElse: () => EnumStatusDiaCoca.pendente);
 }

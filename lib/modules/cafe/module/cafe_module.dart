@@ -7,13 +7,7 @@ class CafeModule extends BaseModule implements ICafeModule {
   @override
   List<ChatCommand> get commands => [CafeCommand.coffeTime];
 
+  /// Sem dependências: o comando de café não usa a API.
   @override
-  void createTable() {
-    // TODO: implement createTable
-  }
-
-  @override
-  void registerModule() {
-    // TODO: implement registerModule
-  }
+  void registerModule() {}
 }

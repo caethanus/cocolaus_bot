@@ -1,9 +1,12 @@
+/// Cliente HTTP da API do Cocolaus. Os métodos devolvem o corpo da resposta já
+/// decodificado (`Map`, `List`, `String` ou `null`) e lançam `ApiException`
+/// quando a API responde com erro ou não responde.
 abstract class IApi {
-  Future<Map<String, dynamic>> get({required String uri, Map<String, dynamic>? queryParameters});
+  Future<dynamic> get(String uri, {Map<String, dynamic>? queryParameters});
 
-  Future<Map<String, dynamic>> post({required String uri, required Map<String, dynamic> data});
+  Future<dynamic> post(String uri, {Object? data});
 
-  Future<Map<String, dynamic>> update({required String uri, required Map<String, dynamic> data});
+  Future<dynamic> put(String uri, {Object? data});
 
-  Future<Map<String, dynamic>> delete({required String uri});
+  Future<dynamic> delete(String uri);
 }

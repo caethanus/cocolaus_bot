@@ -1,5 +1,4 @@
-import 'package:get_it/get_it.dart';
-
 abstract class IBaseModule {
+  /// Registra no GetIt os repositories e services do módulo.
   void registerModule();
 }

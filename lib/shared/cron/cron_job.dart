@@ -29,7 +29,12 @@ class CronJob {
       name: 'iniciar_agendamento_coca',
       cronExpression: '0 9 * * 5',
       task: () async {
-        return await GetIt.instance<IDiaCocaService>().avisarTrazerCoca(client: client);
+        // Erro aqui (API fora do ar, por exemplo) não pode derrubar o bot.
+        try {
+          await GetIt.instance<IDiaCocaService>().avisarTrazerCoca(client: client);
+        } catch (e, s) {
+          print('[iniciar_agendamento_coca] Falha ao avisar a coca: $e\n$s');
+        }
       },
     );
   }

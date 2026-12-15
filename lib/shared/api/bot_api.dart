@@ -1,48 +1,41 @@
+import 'package:cocolaus_bot/shared/api/api_exception.dart';
 import 'package:cocolaus_bot/shared/api/bot_api_interface.dart';
 import 'package:dio/dio.dart';
 
-class BotApi implements IApi{
-  static String get _baseUrl => true ? 'http://localhost:8080/api' : 'urlProducao';
+class BotApi implements IApi {
+  final Dio _dio;
 
-  Dio get _dio {
-    final dio = Dio(
-        BaseOptions(
-            baseUrl: _baseUrl,
-            connectTimeout: const Duration(seconds: 10),
-            sendTimeout: const Duration(seconds: 20),
-            receiveTimeout: Duration(seconds: 10),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-        )
-    );
-
-    return dio;
-  }
+  /// [baseUrl] vem de `BotEnv.urlApi` (dev ou prod).
+  BotApi(String baseUrl, {Dio? dio})
+      : _dio = dio ??
+            Dio(
+              BaseOptions(
+                baseUrl: baseUrl,
+                connectTimeout: const Duration(seconds: 10),
+                sendTimeout: const Duration(seconds: 20),
+                receiveTimeout: const Duration(seconds: 10),
+                headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+              ),
+            );
 
   @override
-    Future<Map<String, dynamic>> get({required String uri, Map<String, dynamic>? queryParameters}) async {
-      final response = await _dio.get(uri, queryParameters: queryParameters);
+  Future<dynamic> get(String uri, {Map<String, dynamic>? queryParameters}) => _enviar(() => _dio.get(uri, queryParameters: queryParameters));
 
-      return Map<String, dynamic>.from(response.data);
+  @override
+  Future<dynamic> post(String uri, {Object? data}) => _enviar(() => _dio.post(uri, data: data));
+
+  @override
+  Future<dynamic> put(String uri, {Object? data}) => _enviar(() => _dio.put(uri, data: data));
+
+  @override
+  Future<dynamic> delete(String uri) => _enviar(() => _dio.delete(uri));
+
+  Future<dynamic> _enviar(Future<Response<dynamic>> Function() requisicao) async {
+    try {
+      final response = await requisicao();
+      return response.data;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
-
-  @override
-  Future<Map<String, dynamic>> delete({required String uri}) {
-    // TODO: implement delete
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<Map<String, dynamic>> post({required String uri, required Map<String, dynamic> data}) {
-    // TODO: implement post
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<Map<String, dynamic>> update({required String uri, required Map<String, dynamic> data}) {
-    // TODO: implement update
-    throw UnimplementedError();
   }
 }

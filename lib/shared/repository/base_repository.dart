@@ -1,51 +1,21 @@
-import 'package:cocolaus_bot/shared/api/bot_api_interface.dart';
-import 'package:cocolaus_bot/shared/entity/base_entity.dart';
 import 'package:cocolaus_bot/shared/entity/base_entity_interface.dart';
+import 'package:cocolaus_bot/shared/repository/base_read_repository.dart';
 import 'package:cocolaus_bot/shared/repository/base_repository_interface.dart';
 
-abstract class BaseRepository<E extends IBaseEntity> implements IBaseRepository<E> {
-  final IApi _api;
+/// Leitura + escrita (`POST`, `PUT` e `DELETE`), para recursos que a API deixa
+/// o bot alterar. Recursos controlados pelo banco estendem só a leitura.
+abstract class BaseRepository<E extends IBaseEntity> extends BaseReadRepository<E> implements IBaseRepository<E> {
+  BaseRepository(super.api);
 
-  BaseRepository(this._api);
-
-  static const criadoEm = 'criado_em';
-
-  String get tableName;
-
-  String get idColumnName => 'id_$tableName';
-
-  String get endpoint;
-
+  /// Corpo JSON enviado no `POST`/`PUT`. Use [baseToMap] para o `base`.
   Map<String, dynamic> toMap(E entity);
 
-  E fromMap(Map<String, dynamic> map);
-
-  BaseEntity baseFromMap(Map<String, dynamic> map) => BaseEntity(id: map[idColumnName], criadoEm: map[criadoEm] != null ? DateTime.parse(map[criadoEm]) : null,);
+  @override
+  Future<void> save(E entity) async => await api.post(endpoint, data: toMap(entity));
 
   @override
-  Future<void> save(E entity) async {
-
-    entity.base.criadoEm ??= DateTime.now();
-
-    final values = toMap(entity);
-
-    final columns = values.keys.join(', ');
-    final placeholders = List.filled(values.length, '?').join(', ');
-  }
+  Future<void> update(E entity) async => await api.put(endpoint, data: toMap(entity));
 
   @override
-  Future<void> delete(String id) async {
-
-  }
-
-  @override
-  Future<List<E>> get() async {
-    final entities = await _api.get(uri: endpoint);
-
-    if (entities is List<Map<String, dynamic>>) {
-      return entities.map((e, value) => fromMap(e)).toList();
-    } else {
-      return [];
-    }
-  }
+  Future<void> delete(String id) async => await api.delete(rota([id]));
 }
