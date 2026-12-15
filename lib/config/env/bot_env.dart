@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dotenv/dotenv.dart';
 
 /// Ambiente em que o bot roda. Define para qual API ele aponta.
@@ -40,7 +42,9 @@ class BotEnv {
 
   /// Lê as configurações. [variaveis] substitui o `.env`/sistema (útil em testes).
   factory BotEnv.carregar([Map<String, String>? variaveis]) {
-    final DotEnv? dotEnv = variaveis == null ? (DotEnv(includePlatformEnvironment: true)..load()) : null;
+    // No container não há .env: as variáveis vêm do docker compose (.env.prod).
+    final DotEnv? dotEnv = variaveis == null ? DotEnv(includePlatformEnvironment: true) : null;
+    if (dotEnv != null && File('.env').existsSync()) dotEnv.load();
 
     String? ler(String chave) {
       final valor = (variaveis != null ? variaveis[chave] : dotEnv![chave])?.trim();

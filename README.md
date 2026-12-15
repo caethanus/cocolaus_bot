@@ -32,6 +32,47 @@ dart run bin/main.dart
 
 Na subida o bot mostra o ambiente e a URL da API em uso.
 
+## Rodando no Docker (produção)
+
+O bot tem um container próprio, separado da API: ele pode ser atualizado e
+reiniciado sem mexer na API, e só precisa do token do Discord e da URL da API.
+
+```
+cocolaus-prod (compose da API)          cocolaus-bot (este compose)
+  cocolaus_postgres_prod                  cocolaus_bot ──► Discord (token)
+  cocolaus_api_prod :8080  ◄──── rede "cocolaus" ────┘
+```
+
+1. Suba a API de produção primeiro (ver o README da `cocolaus_bot_api`). O
+   compose dela cria a rede Docker `cocolaus`, que este compose usa.
+2. Crie o `.env.prod` (fora do git) e coloque o token:
+
+   ```powershell
+   Copy-Item .env.prod.example .env.prod
+   ```
+
+   O `API_URL_PROD` já vem apontando para `http://cocolaus_api_prod:8080`, o nome
+   do container da API na rede. Se a API estiver em outra máquina, use a URL dela.
+3. Suba o bot:
+
+   ```powershell
+   docker compose --env-file .env.prod up -d --build
+   ```
+
+| Comando | Para quê |
+|---|---|
+| `docker compose logs -f bot` | Acompanhar o log |
+| `docker compose up -d --build` | Atualizar depois de mudar o código |
+| `docker compose down` | Parar e remover o container (a API continua no ar) |
+
+A imagem usa o fuso de Brasília, então o aviso de sexta sai às 9h de Brasília.
+Se a rede ainda não existir (API nunca subiu nessa máquina), o `up` falha com
+`network cocolaus declared as external, but could not be found`.
+
+**Rode um bot só por token.** Se outra instância estiver conectada com o mesmo
+token (o bot antigo no PC, por exemplo), as duas respondem aos comandos. Pare a
+antiga antes de subir o container.
+
 ## Comandos
 
 Prefixo `!` ou menção ao bot.

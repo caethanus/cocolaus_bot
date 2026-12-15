@@ -1,0 +1,24 @@
+# BOT em container, independente da API: sobe, para e atualiza sozinho.
+#   cp .env.prod.example .env.prod   (e coloque o token)
+#   docker compose --env-file .env.prod up -d --build
+#
+# Fala com a API pela rede Docker "cocolaus", criada pelo docker-compose.prod.yml
+# da cocolaus_bot_api. Suba a API antes (ou crie a rede: docker network create cocolaus).
+name: cocolaus-bot
+
+services:
+  bot:
+    build: .
+    image: cocolaus_bot:latest
+    container_name: cocolaus_bot
+    restart: unless-stopped
+    env_file: .env.prod
+    environment:
+      APP_ENV: prod
+    networks:
+      - cocolaus
+
+networks:
+  cocolaus:
+    name: cocolaus
+    external: true
