@@ -1,0 +1,13 @@
+.dockerignore
+Dockerfile
+docker-compose*.yml
+build/
+.dart_tool/
+.fvm/
+.git/
+.github/
+.gitignore
+.idea/
+test/
+.env
+.env.*

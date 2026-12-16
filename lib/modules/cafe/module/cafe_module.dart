@@ -4,16 +4,12 @@ import 'package:cocolaus_bot/shared/module/base_module.dart';
 import 'package:nyxx_commands/nyxx_commands.dart';
 
 class CafeModule extends BaseModule implements ICafeModule {
-  @override
-  List<ChatCommand> get commands => [CafeCommand.coffeTime];
+  final _command = CafeCommand();
 
   @override
-  void createTable() {
-    // TODO: implement createTable
-  }
+  List<ChatCommand> get commands => _command.commands;
 
+  /// Sem dependências: o comando de café não usa a API.
   @override
-  void registerModule() {
-    // TODO: implement registerModule
-  }
+  void registerModule() {}
 }

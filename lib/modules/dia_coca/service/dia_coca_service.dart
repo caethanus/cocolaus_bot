@@ -1,25 +1,27 @@
 import 'package:cocolaus_bot/modules/dia_coca/entity/dia_coca.dart';
 import 'package:cocolaus_bot/modules/dia_coca/repository/dia_coca_repository_interface.dart';
 import 'package:cocolaus_bot/modules/dia_coca/service/dia_coca_service_interface.dart';
-import 'package:cocolaus_bot/shared/enums/enum_canais_exclusivos.dart';
-import 'package:cocolaus_bot/shared/service/base_service.dart';
-import 'package:nyxx/nyxx.dart';
+import 'package:cocolaus_bot/shared/service/base_read_service.dart';
 
-class DiaCocaService extends BaseService<DiaCocaEntity, IDiaCocaRepository> implements IDiaCocaService {
+/// O aviso de sexta é feito pela API (job `aviso-coca`), não pelo bot.
+class DiaCocaService extends BaseReadService<DiaCocaEntity, IDiaCocaRepository> implements IDiaCocaService {
   DiaCocaService(super.repository);
 
   @override
-  Future<void> avisarTrazerCoca({required NyxxGateway client, String idCanalDiscord = ''}) async {
-    final idCanal = idCanalDiscord.isEmpty ? EnumCanaisExclusivos.geral.id : idCanalDiscord;
+  Future<List<DiaCocaEntity>> getByData() => repository.getByData();
 
-    final channel = await client.channels.fetch(Snowflake.parse(idCanal));
+  @override
+  Future<List<DiaCocaEntity>> fila() => repository.fila();
 
-    if (channel is! TextChannel) {
-      throw StateError('O canal $idCanalDiscord não é um canal de texto.');
-    }
+  @override
+  Future<DiaCocaEntity?> proximo() async => (await repository.fila()).firstOrNull;
 
+  @override
+  Future<DiaCocaEntity> diaDaPessoa(String idDiscord) => repository.diaDaPessoa(idDiscord);
 
+  @override
+  Future<DiaCocaEntity> confirmar(String idDiscord) => repository.confirmar(idDiscord);
 
-    await channel.sendMessage(MessageBuilder(content: 'Funalo, você trará a coca hoje!'));
-  }
+  @override
+  Future<DiaCocaEntity> pular(String idDiscord) => repository.pular(idDiscord);
 }
