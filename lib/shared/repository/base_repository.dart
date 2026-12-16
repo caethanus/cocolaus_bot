@@ -7,7 +7,7 @@ import 'package:cocolaus_bot/shared/repository/base_repository_interface.dart';
 abstract class BaseRepository<E extends IBaseEntity> extends BaseReadRepository<E> implements IBaseRepository<E> {
   BaseRepository(super.api);
 
-  /// Corpo JSON enviado no `POST`/`PUT`. Use [baseToMap] para o `base`.
+  /// Corpo JSON enviado no `POST`/`PUT`, com o `base` declarado em cada repositório.
   Map<String, dynamic> toMap(E entity);
 
   @override
@@ -17,5 +17,5 @@ abstract class BaseRepository<E extends IBaseEntity> extends BaseReadRepository<
   Future<void> update(E entity) async => await api.put(endpoint, data: toMap(entity));
 
   @override
-  Future<void> delete(String id) async => await api.delete(rota([id]));
+  Future<void> delete(String id) async => await api.delete('$endpoint/$id');
 }

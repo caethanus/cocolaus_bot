@@ -5,10 +5,10 @@ enum EnumStatusDiaCoca {
   passado(2, 'Passado'),
   pulado(3, 'Pulado');
 
-  final int id;
+  final int value;
   final String description;
 
-  const EnumStatusDiaCoca(this.id, this.description);
+  const EnumStatusDiaCoca(this.value, this.description);
 
-  static EnumStatusDiaCoca fromId(int id) => values.firstWhere((e) => e.id == id, orElse: () => EnumStatusDiaCoca.pendente);
+  static EnumStatusDiaCoca fromValue(int value) => values.firstWhere((e) => e.value == value, orElse: () => EnumStatusDiaCoca.pendente);
 }

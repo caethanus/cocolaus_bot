@@ -11,5 +11,5 @@ class BaseReadService<E extends IBaseEntity, R extends IBaseReadRepository<E>> i
   Future<List<E>> getAll() => repository.getAll();
 
   @override
-  Future<E?> getById(String id) => repository.getById(id);
+  Future<E> getById(String id) => repository.getById(id);
 }

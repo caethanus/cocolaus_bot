@@ -14,7 +14,6 @@ dependencies:
   nyxx_commands: ^6.1.0
   synchronized: ^3.4.0
   get_it: ^9.2.1
-  cron: ^0.6.2
   dio: ^5.9.0
 
 dev_dependencies:

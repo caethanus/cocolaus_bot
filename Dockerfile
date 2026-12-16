@@ -12,12 +12,11 @@ RUN dart compile exe bin/main.dart -o bin/bot
 FROM scratch
 # /runtime traz as libs do sistema e os certificados (conexão TLS com o Discord).
 COPY --from=build /runtime/ /
-# Fuso de Brasília: o cron de sexta às 9h e o "hoje" do aviso usam a hora local.
+# Fuso de Brasília para os logs (o aviso de sexta é feito pela API).
 COPY --from=build /usr/share/zoneinfo/America/Sao_Paulo /etc/localtime
 COPY --from=build /usr/share/zoneinfo/America/Sao_Paulo /usr/share/zoneinfo/America/Sao_Paulo
 ENV TZ=America/Sao_Paulo
 WORKDIR /app
 COPY --from=build /app/bin/bot /app/
-# Token e URL da API vêm do docker-compose.yml (.env.prod).
-ENV APP_ENV=prod
+# O .env (token e PRODUCAO) é montado pelo docker-compose.yml em /app/.env.
 CMD ["./bot"]

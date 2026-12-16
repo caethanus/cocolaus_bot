@@ -3,6 +3,7 @@ import 'package:cocolaus_bot/modules/dia_coca/enums/enum_status_dia_coca.dart';
 import 'package:cocolaus_bot/modules/dia_coca/repository/dia_coca_repository_interface.dart';
 import 'package:cocolaus_bot/modules/pessoa/repository/pessoa_repository.dart';
 import 'package:cocolaus_bot/shared/repository/base_read_repository.dart';
+import 'package:cocolaus_bot/shared/utils/data_utils.dart';
 
 /// `/dias-coca` da API (só leitura e comandos).
 class DiaCocaRepository extends BaseReadRepository<DiaCocaEntity> implements IDiaCocaRepository {
@@ -17,24 +18,24 @@ class DiaCocaRepository extends BaseReadRepository<DiaCocaEntity> implements IDi
   @override
   DiaCocaEntity fromMap(Map<String, dynamic> map) => DiaCocaEntity(
         base: baseFromMap(Map<String, dynamic>.from(map['base'] as Map)),
-        data: DateTime.parse(map['data'] as String),
-        statusDiaCoca: EnumStatusDiaCoca.fromId(map['status'] as int),
+        data: DataUtils.paraDateTimeObrigatorio(map['data']),
+        statusDiaCoca: EnumStatusDiaCoca.fromValue(map['status'] as int),
         posicao: map['posicao'] as int?,
         pessoa: _pessoa.fromMap(Map<String, dynamic>.from(map['pessoa'] as Map)),
       );
 
   @override
-  Future<List<DiaCocaEntity>> getByData() async => listaFromJson(await api.get(rota(['por-data'])));
+  Future<List<DiaCocaEntity>> getByData() async => listaFromJson(await api.get('/dias-coca/por-data'));
 
   @override
-  Future<List<DiaCocaEntity>> fila() async => listaFromJson(await api.get(rota(['fila'])));
+  Future<List<DiaCocaEntity>> fila() async => listaFromJson(await api.get('/dias-coca/fila'));
 
   @override
-  Future<DiaCocaEntity?> diaDaPessoa(String idDiscord) => buscarOuNulo(rota(['pessoa', idDiscord]));
+  Future<DiaCocaEntity> diaDaPessoa(String idDiscord) async => umFromJson(await api.get('/dias-coca/pessoa/$idDiscord'));
 
   @override
-  Future<DiaCocaEntity> confirmar(String idDiscord) async => umFromJson(await api.post(rota(['pessoa', idDiscord, 'confirmar'])));
+  Future<DiaCocaEntity> confirmar(String idDiscord) async => umFromJson(await api.post('/dias-coca/pessoa/$idDiscord/confirmar'));
 
   @override
-  Future<DiaCocaEntity> pular(String idDiscord) async => umFromJson(await api.post(rota(['pessoa', idDiscord, 'pular'])));
+  Future<DiaCocaEntity> pular(String idDiscord) async => umFromJson(await api.post('/dias-coca/pessoa/$idDiscord/pular'));
 }

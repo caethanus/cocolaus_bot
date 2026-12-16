@@ -1,12 +1,19 @@
+import 'package:cocolaus_bot/config/env/bot_env.dart';
 import 'package:cocolaus_bot/shared/api/api_exception.dart';
 import 'package:cocolaus_bot/shared/api/bot_api_interface.dart';
 import 'package:dio/dio.dart';
 
 class BotApi implements IApi {
+  static const _urlDev = 'http://localhost:8080';
+
+  /// Nome do container da API na rede Docker "cocolaus" (docker-compose.prod.yml da API).
+  static const _urlProd = 'http://cocolaus_api_prod:8080';
+
+  static String get baseUrl => BotEnv.producao ? _urlProd : _urlDev;
+
   final Dio _dio;
 
-  /// [baseUrl] vem de `BotEnv.urlApi` (dev ou prod).
-  BotApi(String baseUrl, {Dio? dio})
+  BotApi({Dio? dio})
       : _dio = dio ??
             Dio(
               BaseOptions(
@@ -35,7 +42,39 @@ class BotApi implements IApi {
       final response = await requisicao();
       return response.data;
     } on DioException catch (e) {
-      throw ApiException.fromDio(e);
+      throw _tratarErro(e);
     }
+  }
+
+  ApiException _tratarErro(DioException e) {
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
+        return const ApiException('Tempo de conexão com a API excedido, tenta de novo daqui a pouco.');
+      case DioExceptionType.connectionError:
+        return const ApiException('Não foi possível conectar com a API da coca no momento.');
+      case DioExceptionType.badCertificate:
+        return const ApiException('Certificado da API inválido.');
+      case DioExceptionType.badResponse:
+        return ApiException(_mensagemDaResposta(e.response), statusCode: e.response?.statusCode);
+      case DioExceptionType.cancel:
+        return const ApiException('Requisição cancelada!');
+      case DioExceptionType.unknown:
+        return ApiException('Erro desconhecido ao chamar a API: ${e.message ?? e.error}');
+    }
+  }
+
+  /// A API responde os erros como `{"message": "..."}`.
+  String _mensagemDaResposta(Response<dynamic>? response) {
+    final data = response?.data;
+    if (data is Map) {
+      final titulo = data['title'] ?? data['message'] ?? 'Erro na requisição';
+      final errors = data['errors'];
+      final detalhe = errors is Map && errors['messages'] is List ? (errors['messages'] as List).join(', ') : '';
+      return detalhe.isEmpty ? '$titulo' : '$titulo\n$detalhe';
+    }
+    return 'Erro HTTP ${response?.statusCode}: ${response?.statusMessage}';
   }
 }

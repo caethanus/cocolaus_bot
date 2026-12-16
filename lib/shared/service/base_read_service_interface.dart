@@ -3,5 +3,5 @@ import 'package:cocolaus_bot/shared/entity/base_entity_interface.dart';
 abstract class IBaseReadService<E extends IBaseEntity> {
   Future<List<E>> getAll();
 
-  Future<E?> getById(String id);
+  Future<E> getById(String id);
 }

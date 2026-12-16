@@ -14,8 +14,10 @@ class PessoaModule extends BaseModule implements IPessoaModule {
 
   PessoaModule(this.getIt);
 
+  final _command = PessoaCommand();
+
   @override
-  List<ChatCommand> get commands => [PessoaCommand.registerUser, PessoaCommand.takeIt, PessoaCommand.unregisterUser];
+  List<ChatCommand> get commands => _command.commands;
 
   @override
   void registerModule() {

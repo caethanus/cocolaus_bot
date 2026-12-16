@@ -7,13 +7,11 @@ class PessoaService extends BaseService<PessoaEntity, IPessoaRepository> impleme
   PessoaService(super.repository);
 
   @override
-  Future<PessoaEntity?> getByDiscord(String idDiscord) => repository.getByDiscord(idDiscord);
+  Future<PessoaEntity> getByDiscord(String idDiscord) => repository.getByDiscord(idDiscord);
 
   @override
-  Future<PessoaEntity?> removerPorDiscord(String idDiscord) async {
+  Future<PessoaEntity> removerPorDiscord(String idDiscord) async {
     final pessoa = await repository.getByDiscord(idDiscord);
-    if (pessoa == null) return null;
-
     await repository.delete(pessoa.base.id);
     return pessoa;
   }

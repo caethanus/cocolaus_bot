@@ -9,12 +9,12 @@ abstract class IDiaCocaRepository extends IBaseReadRepository<DiaCocaEntity> {
   /// Fila em aberto; o primeiro é quem traz na próxima sexta.
   Future<List<DiaCocaEntity>> fila();
 
-  /// Dia em aberto da pessoa, ou `null` se ela não está na fila.
-  Future<DiaCocaEntity?> diaDaPessoa(String idDiscord);
+  /// Dia em aberto da pessoa. 404 da API se ela não estiver na fila.
+  Future<DiaCocaEntity> diaDaPessoa(String idDiscord);
 
-  /// A pessoa confirma que traz. Lança `ApiException` 404 se ela não está na fila.
+  /// A pessoa confirma que traz. 404 da API se ela não estiver na fila.
   Future<DiaCocaEntity> confirmar(String idDiscord);
 
-  /// A pessoa pula a vez e vai para o fim da fila. Devolve o novo dia dela.
+  /// A pessoa pula a vez e troca de lugar com o próximo da fila. Devolve o novo dia dela.
   Future<DiaCocaEntity> pular(String idDiscord);
 }

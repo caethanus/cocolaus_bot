@@ -9,7 +9,7 @@ class DiaCocaEntity implements IBaseEntity {
   BaseEntity base;
 
   /// Sempre uma sexta. Chega como meia-noite UTC: use só a parte da data
-  /// (`formatoData`), sem converter para o horário local.
+  /// (`DataUtils.formatarData`), sem converter para o horário local.
   DateTime data;
 
   EnumStatusDiaCoca statusDiaCoca;

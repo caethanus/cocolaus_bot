@@ -14,13 +14,10 @@ class DiaCocaModule extends BaseModule implements IDiaCocaModule {
 
   DiaCocaModule(this.getIt);
 
+  final _command = DiaCocaCommand();
+
   @override
-  List<ChatCommand> get commands => [
-        DiaCocaCommand.showCocaDay,
-        DiaCocaCommand.fila,
-        DiaCocaCommand.confirmar,
-        DiaCocaCommand.pular,
-      ];
+  List<ChatCommand> get commands => _command.commands;
 
   @override
   void registerModule() {

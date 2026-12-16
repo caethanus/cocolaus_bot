@@ -1,3 +1,4 @@
+import 'package:cocolaus_bot/config/env/bot_env.dart';
 import 'package:cocolaus_bot/shared/hub/command_hub/command_hub.dart';
 import 'package:cocolaus_bot/shared/module/base_module.dart';
 import 'package:nyxx/nyxx.dart';
@@ -7,14 +8,12 @@ class BotConfig {
   late final NyxxGateway client;
   final CommandsPlugin _commands = CommandsPlugin(prefix: mentionOr((_) => '!'));
   final List<BaseModule> modules;
+  final String _token = BotEnv.tokenDiscord;
 
-  /// Vem de `BotEnv.tokenDiscord`.
-  final String token;
-
-  BotConfig(this.modules, {required this.token});
+  BotConfig(this.modules);
 
   Future<void> init() async {
-    client = await Nyxx.connectGateway(token, GatewayIntents.allUnprivileged | GatewayIntents.messageContent, options: GatewayClientOptions(plugins: [logging, cliIntegration, _commands]));
+    client = await Nyxx.connectGateway(_token, GatewayIntents.allUnprivileged | GatewayIntents.messageContent, options: GatewayClientOptions(plugins: [logging, cliIntegration, _commands]));
     CommandHub(_commands, modules).registerAll();
 
     final botUser = await getUser();
