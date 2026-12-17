@@ -10,7 +10,7 @@ class DiaCocaCommand extends BaseCommand {
   IDiaCocaService get _service => GetIt.instance<IDiaCocaService>();
 
   @override
-  late final List<ChatCommand> commands = [coca, fila, confirmar, pular];
+  late final List<ChatCommand> commands = [coca, fila, listar, confirmar, pular];
 
   late final ChatCommand coca = ChatCommand('coca', 'mostra quem traz a coca na sexta da semana', (ChatContext context) async {
     await responder(context, () async {
@@ -22,7 +22,12 @@ class DiaCocaCommand extends BaseCommand {
     });
   });
 
-  late final ChatCommand fila = ChatCommand('fila', 'mostra a fila de quem traz a coca nas próximas sextas', (ChatContext context) async {
+  late final ChatCommand fila = ChatCommand('fila', 'mostra a fila de quem traz a coca nas próximas sextas', _mostrarFila);
+
+  /// Mesma lista do [fila], com o nome que o pessoal já usa.
+  late final ChatCommand listar = ChatCommand('listar', 'mostra a lista da coca inteira', _mostrarFila);
+
+  Future<void> _mostrarFila(ChatContext context) async {
     await responder(context, () async {
       final fila = await _service.fila();
       if (fila.isEmpty) return 'Ninguém na fila da coca.';
@@ -30,7 +35,7 @@ class DiaCocaCommand extends BaseCommand {
       final linhas = fila.map((d) => '${d.posicao}. ${DataUtils.formatarDiaMes(d.data)} - ${d.pessoa.nome}${d.confirmado ? ' ✅' : ''}');
       return '**Fila da coca**\n${linhas.join('\n')}';
     });
-  });
+  }
 
   late final ChatCommand confirmar = ChatCommand('confirmar', 'confirma que você traz a coca no seu dia', (ChatContext context) async {
     await responder(context, () async {

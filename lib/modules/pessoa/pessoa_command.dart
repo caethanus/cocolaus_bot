@@ -1,6 +1,7 @@
 import 'package:cocolaus_bot/modules/dia_coca/service/dia_coca_service_interface.dart';
 import 'package:cocolaus_bot/modules/pessoa/entity/pessoa_entity.dart';
 import 'package:cocolaus_bot/modules/pessoa/service/pessoa_service_interface.dart';
+import 'package:cocolaus_bot/shared/checks/bot_maintenance_check.dart';
 import 'package:cocolaus_bot/shared/command/base_command.dart';
 import 'package:cocolaus_bot/shared/entity/base_entity.dart';
 import 'package:cocolaus_bot/shared/utils/data_utils.dart';
@@ -31,7 +32,7 @@ class PessoaCommand extends BaseCommand {
       // O POST /pessoas não responde 404: este vem da consulta do dia, depois do cadastro.
       404: '$username cadastrado com sucesso! Confira o dia dele com !fila.',
     });
-  });
+  }, checks: [botMaintenanceCheck]);
 
   late final ChatCommand remover = ChatCommand('remover', 'Remove algum usuário da lista de coca. OBS: Será necessário cadastrar novamente', (ChatContext context, [@Description('Usuário para remover (padrão: você)') User? discordUser]) async {
     final usuario = discordUser ?? context.user;
@@ -41,5 +42,5 @@ class PessoaCommand extends BaseCommand {
 
       return 'Usuário ${removida.nome} removido com sucesso.';
     }, mensagensErro: {404: '${usuario.username} não está cadastrado na fila da coca.'});
-  });
+  }, checks: [botMaintenanceCheck]);
 }
