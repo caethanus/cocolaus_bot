@@ -1,18 +1,17 @@
 import 'package:cocolaus_bot/modules/dia_coca/entity/dia_coca.dart';
-import 'package:cocolaus_bot/shared/service/base_service_interface.dart';
-import 'package:nyxx/nyxx.dart';
+import 'package:cocolaus_bot/shared/service/base_read_service_interface.dart';
 
-abstract class IDiaCocaService extends IBaseService<DiaCocaEntity> {
-  Future<void> avisarTrazerCoca({required NyxxGateway client});
+abstract class IDiaCocaService extends IBaseReadService<DiaCocaEntity> {
+  Future<List<DiaCocaEntity>> getByData();
 
-  /// Fila da coca, começando por quem traz na próxima sexta.
-  Future<List<DiaCocaEntity>> listar();
+  Future<List<DiaCocaEntity>> fila();
 
-  /// Passa a vez para a próxima pessoa e devolve quem ficou com ela.
+  /// Quem traz na próxima sexta, ou `null` com a fila vazia.
   Future<DiaCocaEntity?> proximo();
 
-  /// Volta a vez para a pessoa anterior e devolve quem ficou com ela.
-  Future<DiaCocaEntity?> anterior();
+  Future<DiaCocaEntity> diaDaPessoa(String idDiscord);
 
-  Future<void> removerPorNome(String nome);
+  Future<DiaCocaEntity> confirmar(String idDiscord);
+
+  Future<DiaCocaEntity> pular(String idDiscord);
 }

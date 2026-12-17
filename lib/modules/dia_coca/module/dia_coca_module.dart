@@ -4,6 +4,7 @@ import 'package:cocolaus_bot/modules/dia_coca/repository/dia_coca_repository.dar
 import 'package:cocolaus_bot/modules/dia_coca/repository/dia_coca_repository_interface.dart';
 import 'package:cocolaus_bot/modules/dia_coca/service/dia_coca_service.dart';
 import 'package:cocolaus_bot/modules/dia_coca/service/dia_coca_service_interface.dart';
+import 'package:cocolaus_bot/shared/api/bot_api_interface.dart';
 import 'package:cocolaus_bot/shared/module/base_module.dart';
 import 'package:get_it/get_it.dart';
 import 'package:nyxx_commands/nyxx_commands.dart';
@@ -13,13 +14,15 @@ class DiaCocaModule extends BaseModule implements IDiaCocaModule {
 
   DiaCocaModule(this.getIt);
 
+  final _command = DiaCocaCommand();
+
   @override
-  List<ChatCommand> get commands => [DiaCocaCommand.showCocaDay, DiaCocaCommand.nextPerson, DiaCocaCommand.previousPerson, DiaCocaCommand.listPeople];
+  List<ChatCommand> get commands => _command.commands;
 
   @override
   void registerModule() {
-    getIt.registerLazySingleton<IDiaCocaRepository>(() => DiaCocaRepository(),);
+    getIt.registerLazySingleton<IDiaCocaRepository>(() => DiaCocaRepository(getIt<IApi>()));
 
-    getIt.registerLazySingleton<IDiaCocaService>(() => DiaCocaService(getIt<IDiaCocaRepository>()),);
+    getIt.registerLazySingleton<IDiaCocaService>(() => DiaCocaService(getIt<IDiaCocaRepository>()));
   }
 }
