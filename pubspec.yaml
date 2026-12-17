@@ -4,7 +4,7 @@ version: 1.0.0
 # repository: https://github.com/my_org/my_repo
 
 environment:
-  sdk: ^3.12.2
+  sdk: ^3.10.0
 
 # Add regular dependencies here.
 dependencies:
@@ -14,7 +14,6 @@ dependencies:
   nyxx_commands: ^6.1.0
   sqlite3: ^3.5.2
   synchronized: ^3.4.0
-  path_provider: ^2.1.5
   path: ^1.9.1
   get_it: ^9.2.1
   cron: ^0.6.2
@@ -23,6 +22,12 @@ dev_dependencies:
   lints: ^6.0.0
   test: ^1.25.6
 
-flutter:
-  assets:
-    - .env
+# nyxx 6.9.1 (último release no pub.dev) crasha em GUILD_CREATE com tipo de canal
+# desconhecido (ChannelManager.parse usa parsers[type]!). O fix está no commit
+# fa7acd7e (PR #789 "correctly handle unknown channel types") e ainda não foi publicado.
+# Remover este override quando houver release do nyxx com esse fix.
+dependency_overrides:
+  nyxx:
+    git:
+      url: https://github.com/nyxx-discord/nyxx
+      ref: fa7acd7e1cca6fa2953fb69c161298f43b4f1142
