@@ -14,7 +14,7 @@ class DiaCocaModule extends BaseModule implements IDiaCocaModule {
   DiaCocaModule(this.getIt);
 
   @override
-  List<ChatCommand> get commands => [DiaCocaCommand.showCocaDay];
+  List<ChatCommand> get commands => [DiaCocaCommand.showCocaDay, DiaCocaCommand.nextPerson, DiaCocaCommand.previousPerson, DiaCocaCommand.listPeople];
 
   @override
   void registerModule() {

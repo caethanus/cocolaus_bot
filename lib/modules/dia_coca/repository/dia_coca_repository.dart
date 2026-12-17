@@ -1,6 +1,7 @@
 import 'package:cocolaus_bot/modules/dia_coca/entity/dia_coca.dart';
 import 'package:cocolaus_bot/modules/dia_coca/enums/enum_status_dia_coca.dart';
 import 'package:cocolaus_bot/modules/dia_coca/repository/dia_coca_repository_interface.dart';
+import 'package:cocolaus_bot/shared/database/bot_database.dart';
 import 'package:cocolaus_bot/shared/entity/base_entity.dart';
 import 'package:cocolaus_bot/shared/repository/base_repository.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -38,6 +39,35 @@ class DiaCocaRepository extends BaseRepository<DiaCocaEntity> implements IDiaCoc
     'data': entity.data?.toIso8601String().substring(0, 10),
     'status_dia_coca': entity.statusDiaCoca.id,
   };
+
+  @override
+  Future<void> atualizarDatas(List<DiaCocaEntity> entidades) async {
+    final database = BotDatabase();
+    final connection = database.connection;
+
+    try {
+      connection.execute('BEGIN;');
+      // Zera antes de regravar: o índice único de `data` não deixa trocar as datas uma a uma.
+      connection.execute('UPDATE $tableName SET data = NULL;');
+      for (final entidade in entidades) {
+        connection.execute('UPDATE $tableName SET data = ? WHERE $idColumnName = ?;', [toMap(entidade)['data'], entidade.base.id]);
+      }
+      connection.execute('COMMIT;');
+    } catch (_) {
+      if (!connection.autocommit) connection.execute('ROLLBACK;');
+      rethrow;
+    } finally {
+      database.close();
+    }
+  }
+
+  @override
+  Future<void> deleteByNome(String nome) async {
+    final database = BotDatabase();
+
+    database.connection.execute('DELETE FROM $tableName WHERE nome_pessoa = ?;', [nome]);
+    database.close();
+  }
 
   @override
   DiaCocaEntity fromRow(Row row) => DiaCocaEntity(

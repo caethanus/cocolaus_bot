@@ -19,4 +19,16 @@ class PessoaService extends BaseService<PessoaEntity, IPessoaRepository> impleme
 
     await super.save(e);
   }
+
+  /// Quem é removido também sai da fila da coca.
+  @override
+  Future<void> delete(String id) async {
+    final diaCocaService = GetIt.instance<IDiaCocaService>();
+
+    for (final pessoa in (await get()).where((p) => p.idDiscord == id)) {
+      await diaCocaService.removerPorNome(pessoa.nome);
+    }
+
+    await super.delete(id);
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:cocolaus_bot/modules/dia_coca/service/dia_coca_service.dart';
 import 'package:cocolaus_bot/modules/dia_coca/service/dia_coca_service_interface.dart';
 import 'package:cron/cron.dart';
 import 'package:get_it/get_it.dart';
@@ -25,6 +26,14 @@ class CronJob {
   ///Caetano: esse método será responsável por registrar e executar os jobs conforme forem instanciados, então na main só chama ele e registra dentro
   ///o que precisa ser executado
   void executeJobs(NyxxGateway client) {
+    _addJob(
+      name: 'passar_vez_coca',
+      cronExpression: '0 ${DiaCocaService.horaDaTroca} * * 5',
+      task: () async {
+        await GetIt.instance<IDiaCocaService>().listar();
+      },
+    );
+
     _addJob(
       name: 'iniciar_agendamento_coca',
       cronExpression: '0 9 * * 5',
