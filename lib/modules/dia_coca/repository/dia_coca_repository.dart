@@ -35,7 +35,7 @@ class DiaCocaRepository extends BaseRepository<DiaCocaEntity> implements IDiaCoc
     idColumnName: entity.base.id,
     BaseRepository.criadoEm: entity.base.criadoEm?.toIso8601String(),
     'nome_pessoa': entity.nomePessoa,
-    'data': entity.data,
+    'data': entity.data?.toIso8601String().substring(0, 10),
     'status_dia_coca': entity.statusDiaCoca.id,
   };
 
